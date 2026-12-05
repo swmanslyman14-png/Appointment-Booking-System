@@ -74,3 +74,9 @@ npm run dev              # http://localhost:5173 (needs the API running)
 `docker compose up --build` also serves the UI on http://localhost:5173. The UI is bilingual
 (English / Arabic with RTL), role-based (Patient, Doctor, Administrator) and fully bound to the API.
 Extra endpoint added for the admin slot screen: `GET /api/admin/doctors/:id/slots`.
+
+## Team workflow
+
+* CI (`.github/workflows/ci.yml`) runs unit + integration tests and the frontend build on every PR.
+* Jira import file, sprint plan and branch names per ticket: `docs/jira/`.
+* `scripts/create-branches.sh` creates the `feature/MAB-xx-*` branches.
