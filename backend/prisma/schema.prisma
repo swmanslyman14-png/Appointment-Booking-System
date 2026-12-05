@@ -1,0 +1,102 @@
+// Prisma schema for the Medical Appointment Booking System.
+//
+// Two integrity rules cannot be expressed in Prisma and therefore live as raw SQL in
+// migrations/20261205000000_init/migration.sql (do not delete them when regenerating):
+//   1. uq_bookings_one_active_per_slot : UNIQUE (slot_id) WHERE status = 'Active'
+//        -> a slot can never hold two active bookings (NFR-06, double booking).
+//   2. ex_slots_no_overlap             : EXCLUDE USING gist (doctor_id WITH =,
+//        tstzrange(start_time, end_time) WITH &&) WHERE status = 'Available'
+//        -> a doctor can never have two overlapping enabled slots (BR-04).
+// Status/role/type columns are plain strings guarded by CHECK constraints in the same
+// migration, because the API contract uses values such as 'Follow-up' that are not
+// valid Prisma enum identifiers.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  user_id       BigInt   @id @default(autoincrement())
+  full_name     String   @db.VarChar(120)
+  email         String   @unique @db.VarChar(255)
+  password_hash String   @db.VarChar(255)
+  role          String   @db.VarChar(20) // Patient | Doctor | Administrator
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  patient         Patient?
+  doctor          Doctor?
+  created_bookings Booking[] @relation("BookingCreatedBy")
+
+  @@map("users")
+}
+
+model Specialty {
+  specialty_id   BigInt @id @default(autoincrement())
+  specialty_name String @unique @db.VarChar(100)
+
+  doctors Doctor[]
+
+  @@map("specialties")
+}
+
+model Patient {
+  patient_id BigInt @id @default(autoincrement())
+  user_id    BigInt @unique
+
+  user     User      @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
+  bookings Booking[]
+
+  @@map("patients")
+}
+
+model Doctor {
+  doctor_id    BigInt  @id @default(autoincrement())
+  user_id      BigInt  @unique
+  specialty_id BigInt
+  is_bookable  Boolean @default(true)
+
+  user      User              @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
+  specialty Specialty         @relation(fields: [specialty_id], references: [specialty_id], onDelete: Restrict)
+  slots     AppointmentSlot[]
+
+  @@index([specialty_id])
+  @@map("doctors")
+}
+
+model AppointmentSlot {
+  slot_id    BigInt   @id @default(autoincrement())
+  doctor_id  BigInt
+  start_time DateTime @db.Timestamptz(6)
+  end_time   DateTime @db.Timestamptz(6)
+  status     String   @default("Available") @db.VarChar(20) // Available | Disabled
+
+  doctor   Doctor    @relation(fields: [doctor_id], references: [doctor_id], onDelete: Restrict)
+  bookings Booking[]
+
+  @@index([doctor_id, start_time])
+  @@map("appointment_slots")
+}
+
+model Booking {
+  booking_id         BigInt   @id @default(autoincrement())
+  patient_id         BigInt
+  slot_id            BigInt
+  created_by_user_id BigInt
+  status             String   @default("Active") @db.VarChar(20) // Active | Cancelled
+  booking_type       String   @default("Normal") @db.VarChar(20) // Normal | Follow-up
+  booking_date       DateTime @default(now()) @db.Timestamptz(6)
+
+  patient    Patient         @relation(fields: [patient_id], references: [patient_id], onDelete: Restrict)
+  slot       AppointmentSlot @relation(fields: [slot_id], references: [slot_id], onDelete: Restrict)
+  created_by User            @relation("BookingCreatedBy", fields: [created_by_user_id], references: [user_id], onDelete: Restrict)
+
+  @@index([patient_id])
+  @@index([slot_id])
+  @@map("bookings")
+}

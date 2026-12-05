@@ -1,0 +1,93 @@
+body {
+  margin: 0;
+  background: #f5f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+.app-header {
+  position: relative;
+  z-index: 1;
+}
+
+.app-menu {
+  overflow: hidden;
+}
+
+.profile-trigger {
+  color: #fff;
+}
+
+.profile-trigger:hover,
+.profile-trigger:focus-visible {
+  color: #fff !important;
+  background: rgb(255 255 255 / 12%);
+}
+
+.account-profile {
+  min-width: 280px;
+  max-width: min(360px, calc(100vw - 48px));
+}
+
+.ant-table-wrapper {
+  max-width: 100%;
+}
+
+.page-title {
+  margin-top: 0;
+}
+
+.route-loading {
+  min-height: 240px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: #667085;
+}
+
+.history-note {
+  display: block;
+  margin-top: 12px;
+}
+
+.auth-card {
+  max-width: 440px;
+  margin: 48px auto;
+}
+
+@media (max-width: 767px) {
+  .app-header {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    gap: 4px 12px !important;
+    padding-block: 8px;
+  }
+
+  .app-brand {
+    flex: 1 1 auto;
+  }
+
+  .app-menu {
+    order: 3;
+    flex: 1 0 100% !important;
+    height: auto;
+    line-height: 40px;
+  }
+
+  .app-actions {
+    justify-content: flex-end;
+  }
+
+  .auth-card {
+    margin: 24px auto;
+  }
+}
