@@ -46,7 +46,6 @@ function SlotModal({ doctorId, slot, onClose, onSaved }) {
       onOk={() => form.submit()}
       okText={t('common.save')}
       cancelText={t('common.cancel')}
-      okButtonProps={{ disabled: estimatedCount > 200 }}
       confirmLoading={submitting}
       maskClosable={false}
     >
