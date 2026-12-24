@@ -107,9 +107,9 @@ export default function AppLayout() {
       {user && (
         <Sider width={256} className="clinic-sidebar">
           {brand}
-          <div className="sidebar-caption">{lang === 'ar' ? 'مساحة العمل' : 'WORKSPACE'}</div>
+          <div className="sidebar-caption">{lang === 'ar' ? 'القائمة' : 'Menu'}</div>
           {navigation}
-          <div className="sidebar-footer"><MedicineBoxOutlined /> {lang === 'ar' ? 'نظام العيادات' : 'Clinic workspace'}</div>
+          <div className="sidebar-footer"><MedicineBoxOutlined /> {lang === 'ar' ? 'نظام العيادات' : 'Clinic system'}</div>
         </Sider>
       )}
       <Layout className="clinic-main">

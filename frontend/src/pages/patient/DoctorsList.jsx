@@ -18,22 +18,24 @@ export default function DoctorsList() {
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">{lang === 'ar' ? 'دليل الرعاية' : 'CARE DIRECTORY'}</div>
+        <div className="eyebrow">{lang === 'ar' ? 'ابحث عن طبيب' : 'Find a doctor'}</div>
         <Typography.Title level={2} className="page-title">{t('doctors.title')}</Typography.Title>
       </div>
       <div className="filter-panel">
         <QueryState loading={specialties.loading} error={specialties.error} onRetry={specialties.reload}>
           <Select
             aria-label={t('common.specialty')}
-            allowClear
             className="specialty-select"
             placeholder={t('doctors.filter')}
-            value={specialtyId}
-            onChange={setSpecialtyId}
-            options={(specialties.data?.specialties ?? []).map((s) => ({
-              value: s.specialty_id,
-              label: s.specialty_name,
-            }))}
+            value={specialtyId ?? ''}
+            onChange={(value) => setSpecialtyId(value || undefined)}
+            options={[
+              { value: '', label: t('common.all') },
+              ...(specialties.data?.specialties ?? []).map((s) => ({
+                value: s.specialty_id,
+                label: s.specialty_name,
+              })),
+            ]}
           />
         </QueryState>
       </div>
