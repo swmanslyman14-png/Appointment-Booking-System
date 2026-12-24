@@ -1,4 +1,4 @@
-import { AppError, AuthError, ConflictError } from '../errors/index.js';
+import { AppError, AuthError, ConflictError, ValidationError } from '../errors/index.js';
 import { ERROR_CODES } from '../constants.js';
 
 // Supabase validates access tokens remotely, including signing-key rotation.
@@ -21,6 +21,15 @@ export class SupabaseAuth {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       if (response.status >= 500) throw new Error('Authentication provider unavailable');
+      // A rejected admin call is a server configuration fault, not a bad email or password.
+      if (admin && (response.status === 401 || response.status === 403)) {
+        throw new Error('Supabase rejected SUPABASE_SERVICE_ROLE_KEY (use the service_role/secret key)');
+      }
+      if (data.error_code === 'weak_password') {
+        throw new ValidationError('Password is too weak', [
+          { field: 'password', message: 'password is too weak, choose a stronger one' },
+        ]);
+      }
       if (response.status === 429) {
         throw new AppError(429, ERROR_CODES.RATE_LIMITED, 'Too many attempts, please try again later');
       }

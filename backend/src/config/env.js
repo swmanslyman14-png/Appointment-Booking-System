@@ -20,4 +20,10 @@ if (!parsed.success) {
   throw new Error(`Invalid environment configuration: ${problems}`);
 }
 
+if (parsed.data.SUPABASE_SERVICE_ROLE_KEY === parsed.data.SUPABASE_ANON_KEY) {
+  console.warn(
+    'WARNING: SUPABASE_SERVICE_ROLE_KEY equals SUPABASE_ANON_KEY. Adding doctors will fail until the service_role/secret key is set.'
+  );
+}
+
 export const env = Object.freeze(parsed.data);
