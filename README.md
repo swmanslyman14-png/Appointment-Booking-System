@@ -1,82 +1,99 @@
 # Medical Appointment Booking System
 
-React + Express + Prisma + PostgreSQL application (patients, doctors, administrators; JWT + RBAC).
+Full-stack medical appointment booking application for patients, doctors, and administrators.
 
-## Run everything with Docker
+## Architecture
 
-```bash
-cp .env.example .env        # optional, every value has a development default
-docker compose up --build   # db + backend; migrations and demo seed run automatically
-curl http://localhost:5000/api/health
+- **Frontend:** React 18 + Vite + Ant Design (bilingual English / Arabic with RTL).
+- **Backend:** Node.js (Express) with Controller → Service → Repository layers and Zod validation.
+- **ORM:** Prisma (`backend/prisma/schema.prisma`, custom schema `clinic`).
+- **Database & Auth:** Supabase PostgreSQL + Supabase Auth (email/password, refresh tokens, password recovery, RBAC).
+- **Containers & Hosting:** Docker Compose (local backend + frontend), Vercel (`vercel.json`).
+
+## Environment Variables
+
+Copy `backend/.env.example` to `backend/.env` and fill in your Supabase credentials:
+
+- `DATABASE_URL` / `DIRECT_URL` — Supabase PostgreSQL connection strings.
+- `SUPABASE_URL` — Your Supabase project HTTPS URL.
+- `SUPABASE_ANON_KEY` — Public anon key.
+- `SUPABASE_SERVICE_ROLE_KEY` — Backend-only service role key (never expose to the frontend or commit to Git).
+- `PASSWORD_REDIRECT_URL` — e.g. `http://localhost:5173/reset-password`.
+- `CORS_ORIGIN` — Comma-separated allowed origins (default `http://localhost:5173`).
+
+For the frontend, copy `frontend/.env.example` to `frontend/.env` to override `VITE_API_URL` (default `http://localhost:5000/api`).
+
+## Run with Docker Compose
+
+```powershell
+docker compose --env-file .\backend\.env up -d --build
+docker compose --env-file .\backend\.env ps
 ```
 
-Demo accounts (seed): `admin@clinic.test / Admin12345`, `dr.sara@clinic.test / Doctor12345`,
-`patient@clinic.test / Patient12345`.
+- Frontend: `http://localhost:5173`
+- Backend health check: `http://localhost:5000/api/health`
 
-## Run the API without Docker
+Docker Compose runs the `backend` and `frontend` services against your configured Supabase project.
 
-```bash
+## Run Locally Without Docker
+
+### Backend
+
+```powershell
 cd backend
 cp .env.example .env
-npm install
-docker compose up -d db     # or any local PostgreSQL 14+
-npx prisma migrate deploy && npx prisma db seed
+npm ci
+npm run prisma:generate
+npm run dev
+```
+
+Database migrations are applied separately with `DIRECT_URL`:
+
+```powershell
+npm run prisma:deploy
+npm run db:seed
+```
+
+Operator scripts in `backend/prisma/`:
+- `seed.js` — Seeds specialties.
+- `bootstrap-admin.js` — Creates an initial administrator account in Supabase Auth and `clinic.users`.
+- `link-auth-identities.js` — Dry-run / apply script to link existing `clinic.users` rows to Supabase Auth IDs.
+
+### Frontend
+
+```powershell
+cd frontend
+cp .env.example .env
+npm ci
 npm run dev
 ```
 
 ## Tests
 
-| Command | What it needs |
-|---|---|
-| `npm run test:unit` | nothing (no database; repositories are mocked) |
-| `npm run test:integration` | PostgreSQL with a database named `*_test` (`TEST_DATABASE_URL`; created automatically by the compose `db` service as `clinic_test`) |
-| `npm test` | both |
+| Command | Directory | What it needs |
+|---|---|---|
+| `npm run test:unit` | `backend/` | Nothing (repositories and Supabase Auth are mocked) |
+| `npm run test:integration` | `backend/` | Local PostgreSQL database named `*_test` (`TEST_DATABASE_URL`); Supabase Auth is faked in memory |
+| `npm test` | `backend/` | Both unit and integration suites |
+| `npm test` | `frontend/` | Nothing |
+| `npm run build` | `frontend/` | Nothing |
 
-The integration tests apply the real migrations, then drive the real Express app with supertest.
-They TRUNCATE all tables, so they refuse to run on a database whose name does not end in `_test`.
+Integration tests apply the Prisma migrations and `TRUNCATE` all tables, so they refuse to run unless the database name ends in `_test`.
 
-## Database rules that Prisma cannot express (raw SQL in the migration)
+## Database Integrity Rules (Raw SQL)
 
-* `uq_bookings_one_active_per_slot`: unique `bookings(slot_id) WHERE status = 'Active'`; a slot cannot be double booked.
-* `ex_slots_no_overlap`: `EXCLUDE USING gist (doctor_id WITH =, tstzrange(start_time, end_time) WITH &&) WHERE status = 'Available'`;
-  a doctor cannot have overlapping enabled slots (needs `btree_gist`, created by the migration).
-* CHECK constraints for role / slot status / booking status / booking type and `end_time > start_time`.
+Prisma cannot express these constraints directly, so they live in `backend/prisma/migrations_supabase/00000000000000_baseline/migration.sql` (and historical `backend/prisma/migrations/`):
 
-Never regenerate `prisma/migrations/*_init` from the schema alone; that would drop these.
-The deployed schema and migration history live in `backend/prisma/schema.prisma` and
-`backend/prisma/migrations/`. `database/schema.sql` is retained as the original standalone
-schema reference; Docker Compose does not execute it.
-Slot writes also take a row lock on the doctor (`DoctorRepository.lockById`) because concurrent
-overlapping inserts into an exclusion constraint can otherwise deadlock (40P01).
+- `uq_bookings_one_active_per_slot`: partial unique index ensuring a slot cannot have two active bookings.
+- `ex_slots_no_overlap`: GiST exclusion constraint preventing overlapping `Available` slots for the same doctor (`btree_gist`).
+- `CHECK` constraints for role, slot status, booking status, booking type, and `end_time > start_time`.
 
-## Design patterns (for the defense)
+`database/schema.sql` is retained as the original standalone schema reference; migrations use `backend/prisma/migrations_supabase/`.
 
-* **Factory**: `src/patterns/BookingFactory.js` builds Normal / Follow-up booking payloads.
-* **Repository**: `src/repositories/*` hide Prisma behind domain-oriented methods.
-* **Singleton**: `src/config/prisma.js` (one PrismaClient / connection pool).
-* Also: Policy objects (pure business rules), Unit of Work (`TransactionManager`), dependency injection (`container.js`).
+## Documentation
 
-## More documentation
-
-* `docs/DESIGN_PATTERNS.md`: where each pattern is and why (for the defense)
-* `docs/FRONTEND_INTEGRATION.md`: endpoints, error codes and UI states the frontend must handle
-* `docs/AGILE_WORKFLOW.md`: branch/PR/Jira steps and suggested tickets
-
-## Frontend (React + Vite + Ant Design)
-
-```bash
-cd frontend
-cp .env.example .env     # VITE_API_URL=http://localhost:5000/api
-npm install
-npm run dev              # http://localhost:5173 (needs the API running)
-```
-
-`docker compose up --build` also serves the UI on http://localhost:5173. The UI is bilingual
-(English / Arabic with RTL), role-based (Patient, Doctor, Administrator) and fully bound to the API.
-Extra endpoint added for the admin slot screen: `GET /api/admin/doctors/:id/slots`.
-
-## Team workflow
-
-* CI (`.github/workflows/ci.yml`) runs unit + integration tests and the frontend build on every PR.
-* Jira import file, sprint plan and branch names per ticket: `docs/jira/`.
-* `scripts/create-branches.sh` creates the `feature/MAB-xx-*` branches.
+- `docs/DESIGN_PATTERNS.md` — Factory, Repository, Singleton, Policy, Unit of Work, and DI container overview.
+- `docs/FRONTEND_INTEGRATION.md` — API endpoints, error codes, and UI states.
+- `docs/AGILE_WORKFLOW.md` — Branch, PR, and Jira workflow notes.
+- `docs/engineering-audit/` — Historical audit and compliance reports.
+- `docs/jira/` & `scripts/create-branches.sh` — Sprint tickets and helper branch script.

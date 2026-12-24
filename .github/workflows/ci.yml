@@ -18,7 +18,6 @@ jobs:
     env:
       DATABASE_URL: postgresql://clinic:clinic_password@localhost:5432/clinic_test?schema=public
       TEST_DATABASE_URL: postgresql://clinic:clinic_password@localhost:5432/clinic_test?schema=public
-      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret-0123
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

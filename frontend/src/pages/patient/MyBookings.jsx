@@ -15,7 +15,6 @@ export default function MyBookings() {
   const { data, loading, error, reload } = useAsync(() => api.myBookings(), []);
   const bookings = data?.bookings ?? [];
   const { upcoming, history } = splitBookings(bookings);
-  const visibleBookings = activeTab === 'upcoming' ? upcoming : history;
 
   const cancel = async (booking) => {
     try {

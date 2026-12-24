@@ -6,6 +6,7 @@ import { SupabaseAuth } from '../../src/security/SupabaseAuth.js';
 const auth = new SupabaseAuth({
   SUPABASE_URL: 'https://example.supabase.co/',
   SUPABASE_ANON_KEY: 'anon-test-key',
+  SUPABASE_SERVICE_ROLE_KEY: 'service-test-key',
 });
 
 // Supabase is never called for real: fetch is replaced in every test.
@@ -48,5 +49,21 @@ describe('SupabaseAuth', () => {
   it('rejects a verified response that has no identity', async () => {
     respond(200, {});
     await assert.rejects(auth.verify('token'), { status: 401, code: ERROR_CODES.UNAUTHORIZED });
+  });
+
+  it('reports a rejected admin key as a server configuration error', async () => {
+    respond(401, { msg: 'Invalid API key' });
+    await assert.rejects(
+      auth.createConfirmedUser('doc@example.com', 'StrongPass123'),
+      /SUPABASE_SERVICE_ROLE_KEY/
+    );
+  });
+
+  it('maps weak_password to a 400 validation error on password field', async () => {
+    respond(422, { error_code: 'weak_password' });
+    await assert.rejects(auth.createConfirmedUser('doc@example.com', 'weak'), {
+      status: 400,
+      code: ERROR_CODES.VALIDATION_ERROR,
+    });
   });
 });

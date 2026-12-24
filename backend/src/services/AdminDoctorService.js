@@ -21,12 +21,7 @@ export class AdminDoctorService {
 
   /** FR-10: creates the doctor's login account and profile together. */
   async addDoctor({ full_name, email, password, specialty_id }) {
-    const specialty = await this.repos.specialties.findById(specialty_id);
-    if (!specialty) {
-      throw new ValidationError('Specialty does not exist', [
-        { field: 'specialty_id', message: 'unknown specialty' },
-      ]);
-    }
+    await this.#requireSpecialty(this.repos, specialty_id);
     if (await this.repos.users.findByEmail(email)) throw emailTaken();
     const identity = await this.auth.createConfirmedUser(email, password);
     try {
@@ -60,11 +55,7 @@ export class AdminDoctorService {
       const doctor = await repos.doctors.findById(doctorId);
       if (!doctor) throw new NotFoundError(ERROR_CODES.DOCTOR_NOT_FOUND, 'Doctor not found');
       if (specialty_id !== undefined) {
-        if (!(await repos.specialties.findById(specialty_id))) {
-          throw new ValidationError('Specialty does not exist', [
-            { field: 'specialty_id', message: 'unknown specialty' },
-          ]);
-        }
+        await this.#requireSpecialty(repos, specialty_id);
         await repos.doctors.updateSpecialty(doctorId, specialty_id);
       }
       if (full_name !== undefined) await repos.users.updateFullName(doctor.user_id, full_name);
@@ -87,5 +78,13 @@ export class AdminDoctorService {
       await repos.doctors.setBookable(doctorId, false);
       return { doctor_id: doctorId, is_bookable: false, message: 'Doctor removed from booking' };
     });
+  }
+
+  async #requireSpecialty(repos, specialtyId) {
+    if (!(await repos.specialties.findById(specialtyId))) {
+      throw new ValidationError('Specialty does not exist', [
+        { field: 'specialty_id', message: 'unknown specialty' },
+      ]);
+    }
   }
 }

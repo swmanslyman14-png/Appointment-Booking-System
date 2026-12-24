@@ -9,10 +9,6 @@ export class UserRepository extends BaseRepository {
     return this.run((db) => db.user.findUnique({ where: { email } }));
   }
 
-  findById(userId) {
-    return this.run((db) => db.user.findUnique({ where: { user_id: userId } }));
-  }
-
   findProfileById(userId) {
     return this.run((db) =>
       db.user.findUnique({

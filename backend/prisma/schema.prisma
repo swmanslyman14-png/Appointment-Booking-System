@@ -1,7 +1,8 @@
 // Prisma schema for the Medical Appointment Booking System.
 //
 // Two integrity rules cannot be expressed in Prisma and therefore live as raw SQL in
-// migrations/20261205000000_init/migration.sql (do not delete them when regenerating):
+// migrations_supabase/00000000000000_baseline/migration.sql (and historical
+// migrations/20261205000000_init/migration.sql — do not delete them when regenerating):
 //   1. uq_bookings_one_active_per_slot : UNIQUE (slot_id) WHERE status = 'Active'
 //        -> a slot can never hold two active bookings (NFR-06, double booking).
 //   2. ex_slots_no_overlap             : EXCLUDE USING gist (doctor_id WITH =,

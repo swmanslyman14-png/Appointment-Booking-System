@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
+import { logger } from '../utils/logger.js';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -21,8 +22,8 @@ if (!parsed.success) {
 }
 
 if (parsed.data.SUPABASE_SERVICE_ROLE_KEY === parsed.data.SUPABASE_ANON_KEY) {
-  console.warn(
-    'WARNING: SUPABASE_SERVICE_ROLE_KEY equals SUPABASE_ANON_KEY. Adding doctors will fail until the service_role/secret key is set.'
+  logger.warn(
+    'SUPABASE_SERVICE_ROLE_KEY equals SUPABASE_ANON_KEY. Adding doctors will fail until the service_role/secret key is set.'
   );
 }
 

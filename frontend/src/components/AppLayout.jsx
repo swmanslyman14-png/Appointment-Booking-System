@@ -2,7 +2,7 @@ import {
   CalendarOutlined, ClockCircleOutlined, GlobalOutlined, LogoutOutlined,
   MedicineBoxOutlined, MenuOutlined, TeamOutlined, UserOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Descriptions, Drawer, Layout, Menu, Popover, Space, Spin, Typography } from 'antd';
+import { Alert, Button, Descriptions, Drawer, Layout, Menu, Popover, Space, Spin } from 'antd';
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ROLES, useAuth } from '../context/AuthContext.jsx';

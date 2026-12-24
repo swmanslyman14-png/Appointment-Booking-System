@@ -70,8 +70,8 @@ function testDatabaseUrl() {
   const url = process.env.TEST_DATABASE_URL;
   if (!url) {
     throw new Error(
-      'TEST_DATABASE_URL is not set. Copy backend/.env.example to backend/.env and start the ' +
-        'database (docker compose up -d db) before running the integration tests.'
+      'TEST_DATABASE_URL is not set. Point it at a local PostgreSQL database whose name ends ' +
+        'with "_test" before running the integration tests.'
     );
   }
   const database = new URL(url).pathname.replace(/^\//, '');
