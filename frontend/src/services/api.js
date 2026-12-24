@@ -135,6 +135,7 @@ export const api = {
   removeDoctor: (id) => request(`/admin/doctors/${id}`, { method: 'DELETE' }),
   adminDoctorSlots: (doctorId) => request(`/admin/doctors/${doctorId}/slots`),
   addSlot: (body) => post('/admin/slots', body),
+  generateSlots: (body) => post('/admin/slots/generate', body),
   updateSlot: (id, body) => put(`/admin/slots/${id}`, body),
   removeSlot: (id) => request(`/admin/slots/${id}`, { method: 'DELETE' }),
   adminBookings: () => request('/admin/bookings'),

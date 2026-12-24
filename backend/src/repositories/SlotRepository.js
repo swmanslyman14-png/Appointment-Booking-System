@@ -61,6 +61,10 @@ export class SlotRepository extends BaseRepository {
     return this.run((db) => db.appointmentSlot.create({ data: { doctor_id, start_time, end_time } }));
   }
 
+  createManyAndReturn(rows) {
+    return this.run((db) => db.appointmentSlot.createManyAndReturn({ data: rows }));
+  }
+
   update(slotId, data) {
     return this.run((db) => db.appointmentSlot.update({ where: { slot_id: slotId }, data }));
   }

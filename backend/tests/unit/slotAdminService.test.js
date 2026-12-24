@@ -16,6 +16,9 @@ function build({ slot = makeSlot(), doctor = { doctor_id: 1, is_bookable: true }
       findById: mock.fn(async () => slot),
       findOverlapping: mock.fn(async () => overlaps),
       create: mock.fn(createImpl ?? (async (data) => ({ slot_id: 77, status: SLOT_STATUS.AVAILABLE, ...data }))),
+      createManyAndReturn: mock.fn(async (rows) =>
+        rows.map((data, index) => ({ slot_id: 100 + index, status: SLOT_STATUS.AVAILABLE, ...data }))
+      ),
       update: mock.fn(async (id, data) => ({ ...slot, ...data })),
       delete: mock.fn(async () => ({})),
     },
@@ -166,5 +169,64 @@ describe('SlotAdminService.remove', () => {
   it('reports an unknown slot as SLOT_NOT_FOUND', async () => {
     const error = await rejection(build({ slot: null }).service.remove(10));
     assert.equal(error.code, ERROR_CODES.SLOT_NOT_FOUND);
+  });
+});
+
+describe('SlotAdminService.generateWeekly', () => {
+  // fixedClock() is at 2030-06-01T08:00:00.000Z (Saturday, day 6)
+  const baseTemplate = {
+    doctor_id: 1,
+    start_date: '2030-06-01',
+    weeks: 1,
+    days_of_week: [0, 6], // Sun + Sat
+    start_time: '07:00',
+    end_time: '09:00',
+    duration_minutes: 60,
+    timezone_offset_minutes: 0,
+  };
+
+  it('locks the doctor, skips past times, and creates future slots in one batch', async () => {
+    const { service, repos } = build();
+    const result = await service.generateWeekly(baseTemplate);
+    assert.equal(repos.doctors.lockById.mock.callCount(), 1);
+    assert.equal(repos.slots.findOverlapping.mock.callCount(), 1);
+    assert.equal(repos.slots.createManyAndReturn.mock.callCount(), 1);
+    // Sat 07:00 & 08:00 are <= now (08:00); Sun 07:00 & 08:00 are created.
+    assert.equal(result.skipped_past, 2);
+    assert.equal(result.skipped_overlap, 0);
+    assert.equal(result.created_count, 2);
+    assert.equal(result.slots[0].start_time.toISOString(), '2030-06-02T07:00:00.000Z');
+    assert.equal(result.slots[1].end_time.toISOString(), '2030-06-02T09:00:00.000Z');
+  });
+
+  it('skips overlapping slots without failing the whole batch', async () => {
+    const { service, repos } = build({
+      overlaps: [
+        makeSlot({
+          start_time: new Date('2030-06-02T07:00:00.000Z'),
+          end_time: new Date('2030-06-02T08:00:00.000Z'),
+        }),
+      ],
+    });
+    const result = await service.generateWeekly({ ...baseTemplate, days_of_week: [0] });
+    assert.equal(result.skipped_overlap, 1);
+    assert.equal(result.created_count, 1);
+    assert.equal(result.slots[0].start_time.toISOString(), '2030-06-02T08:00:00.000Z');
+    assert.equal(repos.slots.createManyAndReturn.mock.callCount(), 1);
+  });
+
+  it('rejects a schedule exceeding the maximum slot count', async () => {
+    const { service } = build();
+    const error = await rejection(
+      service.generateWeekly({
+        ...baseTemplate,
+        weeks: 8,
+        days_of_week: [0, 1, 2, 3, 4, 5, 6],
+        start_time: '08:00',
+        end_time: '18:00',
+        duration_minutes: 30,
+      })
+    );
+    assert.equal(error.code, ERROR_CODES.VALIDATION_ERROR);
   });
 });
