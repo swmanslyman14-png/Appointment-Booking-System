@@ -1,18 +1,70 @@
 /**
  * Integration-test harness: a real Express app + real Prisma client + real PostgreSQL.
+ * Supabase Auth is replaced by an in-memory fake, so no real project is ever called.
  *
  * Safety: the suites TRUNCATE every table, so they only run against a database whose
  * name ends with "_test" (TEST_DATABASE_URL). Your dev database can never be wiped.
  */
 import 'dotenv/config';
 import { execSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import bcrypt from 'bcrypt';
 import { toPlain } from '../../src/utils/serialize.js';
 
 const BACKEND_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SUPABASE_URL = 'https://supabase.test';
 export const PASSWORD = 'Passw0rd123';
+
+const accounts = new Map(); // email -> account
+const sessions = new Map(); // access token -> account
+
+function addAccount(email, password, full_name) {
+  const account = { id: randomUUID(), email, password, full_name };
+  accounts.set(email, account);
+  return account;
+}
+
+const identityOf = ({ id, email, full_name }) => ({
+  id,
+  email,
+  email_confirmed_at: new Date().toISOString(),
+  user_metadata: { full_name },
+});
+
+const reply = (status, data) => new Response(JSON.stringify(data), { status });
+
+async function fakeSupabase(input, options = {}) {
+  const url = new URL(input);
+  if (url.origin !== SUPABASE_URL) throw new Error(`Unexpected network call: ${url.origin}`);
+  const route = `${options.method} ${url.pathname.replace('/auth/v1/', '')}`;
+  const body = options.body ? JSON.parse(options.body) : {};
+  const token = options.headers.Authorization.replace('Bearer ', '');
+
+  if (route === 'POST signup' || route === 'POST admin/users') {
+    if (accounts.has(body.email)) return reply(422, { error_code: 'email_exists' });
+    return reply(200, identityOf(addAccount(body.email, body.password, body.data?.full_name)));
+  }
+  if (route === 'POST token') {
+    const account = accounts.get(body.email);
+    if (!account || account.password !== body.password) {
+      return reply(400, { error_code: 'invalid_credentials' });
+    }
+    const access_token = `test.${randomUUID()}.token`;
+    sessions.set(access_token, account);
+    return reply(200, { access_token, refresh_token: randomUUID(), user: identityOf(account) });
+  }
+  if (route === 'GET user') {
+    const account = sessions.get(token);
+    return account ? reply(200, identityOf(account)) : reply(401, { error_code: 'bad_jwt' });
+  }
+  if (route.startsWith('DELETE admin/users/')) {
+    const id = url.pathname.split('/').pop();
+    for (const [email, account] of accounts) if (account.id === id) accounts.delete(email);
+    return reply(200, {});
+  }
+  throw new Error(`Fake Supabase does not support: ${route}`);
+}
 
 function testDatabaseUrl() {
   const url = process.env.TEST_DATABASE_URL;
@@ -31,10 +83,16 @@ function testDatabaseUrl() {
 
 /** Configures the environment, applies migrations, and builds the app. Call once per file. */
 export async function bootstrap() {
-  process.env.DATABASE_URL = testDatabaseUrl();
-  process.env.NODE_ENV = 'test';
-  process.env.JWT_SECRET = 'integration-test-secret-with-more-than-32-characters';
-  process.env.BCRYPT_ROUNDS = '4';
+  // DIRECT_URL must be overridden too: Prisma migrations prefer it over DATABASE_URL.
+  process.env.DATABASE_URL = process.env.DIRECT_URL = testDatabaseUrl();
+  Object.assign(process.env, {
+    NODE_ENV: 'test',
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY: 'test-anon-key',
+    SUPABASE_SERVICE_ROLE_KEY: 'test-service-key',
+    PASSWORD_REDIRECT_URL: 'http://localhost:5173/reset-password',
+  });
+  globalThis.fetch = fakeSupabase;
 
   // Runs the real migration files (including the raw-SQL constraints) against the test DB.
   execSync('npx prisma migrate deploy', { cwd: BACKEND_ROOT, env: process.env, stdio: 'pipe' });
@@ -51,15 +109,19 @@ export async function bootstrap() {
   return { prisma, app };
 }
 
-export const resetDatabase = (prisma) =>
-  prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE bookings, appointment_slots, doctors, patients, specialties, users RESTART IDENTITY CASCADE'
+export async function resetDatabase(prisma) {
+  accounts.clear();
+  sessions.clear();
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE clinic.bookings, clinic.appointment_slots, clinic.doctors, clinic.patients, clinic.specialties, clinic.users RESTART IDENTITY CASCADE'
   );
+}
 
-const createUser = async (prisma, { role, email, full_name }) =>
-  prisma.user.create({
-    data: { role, email, full_name, password_hash: await bcrypt.hash(PASSWORD, 4) },
-  });
+const createUser = async (prisma, { role, email, full_name }) => {
+  const user = await prisma.user.create({ data: { role, email, full_name, auth_id: randomUUID() } });
+  accounts.set(email, { id: user.auth_id, email, password: PASSWORD, full_name });
+  return user;
+};
 
 export const createSpecialty = async (prisma, name = 'Cardiology') =>
   toPlain(await prisma.specialty.create({ data: { specialty_name: name } }));

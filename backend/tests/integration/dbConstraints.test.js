@@ -156,7 +156,7 @@ describe('other schema guarantees', () => {
     await assert.rejects(ctx.prisma.booking.create({ data: bookingData(slot.slot_id, { booking_type: 'Nope' }) }));
     await assert.rejects(
       ctx.prisma.user.create({
-        data: { full_name: 'X', email: 'x@test.local', password_hash: 'h', role: 'King' },
+        data: { full_name: 'X', email: 'x@test.local', role: 'King' },
       })
     );
   });
