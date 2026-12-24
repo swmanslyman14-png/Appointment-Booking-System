@@ -7,7 +7,7 @@ import { useLang } from '../context/LanguageContext.jsx';
 
 export default function Login() {
   const { user, login } = useAuth();
-  const { t, tErr } = useLang();
+  const { t, tErr, lang } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
   const [submitting, setSubmitting] = useState(false);
@@ -46,14 +46,13 @@ export default function Login() {
           {t('login.submit')}
         </Button>
       </Form>
+      <Typography.Paragraph style={{ marginTop: 12, marginBottom: 0 }}>
+        <Link to="/reset-password">{lang === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot password?'}</Link>
+      </Typography.Paragraph>
       <Typography.Paragraph style={{ marginTop: 16, marginBottom: 0 }}>
         {t('login.noAccount')} <Link to="/register">{t('nav.register')}</Link>
       </Typography.Paragraph>
-      {import.meta.env.DEV && (
-        <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>
-          {t('login.demo')}: admin@clinic.test, dr.sara@clinic.test, patient@clinic.test
-        </Typography.Paragraph>
-      )}
+
     </Card>
   );
 }

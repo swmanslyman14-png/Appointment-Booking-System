@@ -18,13 +18,14 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["clinic"]
 }
 
 model User {
   user_id       BigInt   @id @default(autoincrement())
   full_name     String   @db.VarChar(120)
   email         String   @unique @db.VarChar(255)
-  password_hash String   @db.VarChar(255)
+  auth_id       String?  @unique @db.Uuid
   role          String   @db.VarChar(20) // Patient | Doctor | Administrator
   is_active     Boolean  @default(true)
   created_at    DateTime @default(now()) @db.Timestamptz(6)
@@ -33,6 +34,7 @@ model User {
   doctor          Doctor?
   created_bookings Booking[] @relation("BookingCreatedBy")
 
+  @@schema("clinic")
   @@map("users")
 }
 
@@ -42,6 +44,7 @@ model Specialty {
 
   doctors Doctor[]
 
+  @@schema("clinic")
   @@map("specialties")
 }
 
@@ -52,6 +55,7 @@ model Patient {
   user     User      @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
   bookings Booking[]
 
+  @@schema("clinic")
   @@map("patients")
 }
 
@@ -66,6 +70,7 @@ model Doctor {
   slots     AppointmentSlot[]
 
   @@index([specialty_id])
+  @@schema("clinic")
   @@map("doctors")
 }
 
@@ -80,6 +85,7 @@ model AppointmentSlot {
   bookings Booking[]
 
   @@index([doctor_id, start_time])
+  @@schema("clinic")
   @@map("appointment_slots")
 }
 
@@ -98,5 +104,6 @@ model Booking {
 
   @@index([patient_id])
   @@index([slot_id])
+  @@schema("clinic")
   @@map("bookings")
 }

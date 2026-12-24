@@ -4,7 +4,7 @@ export class PatientRepository extends BaseRepository {
   /** Serialize booking checks for one patient inside the current transaction. */
   lockById(patientId) {
     return this.run((db) =>
-      db.$queryRaw`SELECT patient_id FROM patients WHERE patient_id = ${patientId}::bigint FOR UPDATE`
+      db.$queryRaw`SELECT patient_id FROM clinic.patients WHERE patient_id = ${patientId}::bigint FOR UPDATE`
     );
   }
 

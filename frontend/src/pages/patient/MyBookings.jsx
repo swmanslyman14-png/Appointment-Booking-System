@@ -1,6 +1,8 @@
 import { App as AntApp, Button, Popconfirm, Table, Tabs, Tag, Typography } from 'antd';
+import { CalendarOutlined, HistoryOutlined } from '@ant-design/icons';
 import { useMemo, useState } from 'react';
 import QueryState from '../../components/QueryState.jsx';
+import WorkspaceSummary from '../../components/WorkspaceSummary.jsx';
 import { useAsync } from '../../components/useAsync.js';
 import { useLang } from '../../context/LanguageContext.jsx';
 import { api } from '../../services/api.js';
@@ -109,6 +111,10 @@ export default function MyBookings() {
         isEmpty={bookings.length === 0}
         emptyText={t('bookings.empty')}
       >
+        <WorkspaceSummary items={[
+          { label: t('bookings.upcomingLabel'), value: upcoming.length, icon: <CalendarOutlined /> },
+          { label: t('bookings.historyLabel'), value: history.length, icon: <HistoryOutlined /> },
+        ]} />
         <Tabs activeKey={activeTab} onChange={setActiveTab} items={tabs} />
         {activeTab === 'history' && history.length > 0 && (
           <Typography.Text className="history-note" type="secondary">
