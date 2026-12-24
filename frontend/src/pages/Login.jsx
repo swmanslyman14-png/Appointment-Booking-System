@@ -29,7 +29,7 @@ export default function Login() {
   };
 
   return (
-    <Card className="auth-card" title={t('login.title')}>
+    <Card className="auth-card login-card" title={t('login.title')}>
       {error && <Alert type="error" showIcon message={tErr(error)} style={{ marginBottom: 16 }} />}
       <Form layout="vertical" onFinish={onFinish} disabled={submitting} autoComplete="on">
         <Form.Item name="email" label={t('common.email')} rules={emailRules(t)}>
