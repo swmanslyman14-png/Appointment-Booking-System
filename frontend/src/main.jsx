@@ -15,14 +15,14 @@ function Root() {
     <ConfigProvider direction={dir} locale={lang === 'ar' ? arEG : enUS}
       theme={{
         token: {
-          colorPrimary: '#087f8c',
-          colorInfo: '#087f8c',
-          colorText: '#18324b',
+          colorPrimary: '#0B6E75',
+          colorInfo: '#0B6E75',
+          colorText: '#12263A',
           colorTextSecondary: '#52677b',
-          colorBgLayout: '#f2f6f8',
+          colorBgLayout: '#F5F8F8',
           borderRadius: 12,
           controlHeight: 40,
-          fontFamily: '"Segoe UI", Tahoma, Arial, sans-serif',
+          fontFamily: '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif',
         },
         components: {
           Button: { primaryShadow: 'none' },

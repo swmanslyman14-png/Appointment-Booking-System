@@ -1,5 +1,5 @@
 :root {
-  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
   color: #18324b;
   background: #f2f6f8;
   text-rendering: optimizeLegibility;
@@ -9,7 +9,6 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
 input, button, textarea, select { font: inherit; }
-html[lang="ar"] { font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
 :focus-visible { outline: 3px solid #159aa3; outline-offset: 3px; }
 
 .clinic-shell { min-height: 100vh; background: #f2f6f8; }
@@ -213,4 +212,24 @@ html[dir="rtl"] .page-title.ant-typography { letter-spacing: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+/* Login screen */
+.login-card.ant-card { max-width: 420px; margin-block: clamp(16px, 8vh, 80px) 24px; border-color: #DDE6E8; border-radius: 16px; box-shadow: none; }
+.login-card .ant-card-head { border-bottom: 0; padding: 32px 32px 0; min-height: 0; }
+.login-card .ant-card-head-title { color: #12263A; font-size: 26px; font-weight: 700; line-height: 1.4; white-space: normal; }
+.login-card .ant-card-body { padding: 24px 32px 32px; }
+.login-card .ant-form-item { margin-bottom: 20px; }
+.login-card .ant-form-item-label > label { font-weight: 500; }
+.login-card .ant-form-item-control-input-content > input.ant-input, .login-card .ant-input-affix-wrapper { min-height: 46px; border-radius: 10px; }
+.login-card input[type="email"] { text-align: start; }
+.login-card .ant-btn-primary { height: 46px; margin-top: 4px; border-radius: 10px; font-weight: 600; }
+.login-card .ant-typography { text-align: center; }
+.login-card a { color: #0B6E75; font-weight: 500; }
+.login-card a:hover { text-decoration: underline; }
+.login-card .ant-typography:last-child { padding-top: 16px; border-top: 1px solid #DDE6E8; }
+@media (max-width: 600px) {
+  .login-card.ant-card { margin-block: 8px; }
+  .login-card .ant-card-head { padding: 24px 20px 0; }
+  .login-card .ant-card-body { padding: 20px 20px 24px; }
 }
