@@ -1,6 +1,10 @@
 import { BaseRepository } from './BaseRepository.js';
 
 export class UserRepository extends BaseRepository {
+  findByAuthId(authId) {
+    return this.run((db) => db.user.findUnique({ where: { auth_id: authId } }));
+  }
+
   findByEmail(email) {
     return this.run((db) => db.user.findUnique({ where: { email } }));
   }
@@ -34,7 +38,7 @@ export class UserRepository extends BaseRepository {
     );
   }
 
-  create({ full_name, email, password_hash, role }) {
-    return this.run((db) => db.user.create({ data: { full_name, email, password_hash, role } }));
+  create({ full_name, email, auth_id, role }) {
+    return this.run((db) => db.user.create({ data: { full_name, email, auth_id, role } }));
   }
 }

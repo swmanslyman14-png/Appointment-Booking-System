@@ -6,3 +6,4 @@ node_modules/
 coverage/
 *.log
 backend/generated/
+/clinic-backup.dump

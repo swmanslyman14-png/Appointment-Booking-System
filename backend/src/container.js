@@ -8,8 +8,7 @@ import { BookingPolicy } from './policies/BookingPolicy.js';
 import { SlotPolicy } from './policies/SlotPolicy.js';
 import { createRepositories } from './repositories/index.js';
 import { TransactionManager } from './repositories/TransactionManager.js';
-import { PasswordService } from './security/PasswordService.js';
-import { TokenService } from './security/TokenService.js';
+import { SupabaseAuth } from './security/SupabaseAuth.js';
 import { AdminDoctorService } from './services/AdminDoctorService.js';
 import { AuthService } from './services/AuthService.js';
 import { BookingService } from './services/BookingService.js';
@@ -24,13 +23,12 @@ import { SlotAdminService } from './services/SlotAdminService.js';
 export function buildContainer({ prisma, env, clock }) {
   const repos = createRepositories(prisma);
   const transactions = new TransactionManager(prisma, createRepositories);
-  const passwords = new PasswordService(env.BCRYPT_ROUNDS);
-  const tokens = new TokenService({ secret: env.JWT_SECRET, expiresIn: env.JWT_EXPIRES_IN });
+  const auth = new SupabaseAuth(env);
   const bookingFactory = new BookingFactory();
   const bookingPolicy = new BookingPolicy(clock);
   const slotPolicy = new SlotPolicy(clock);
 
-  const authService = new AuthService({ repos, transactions, passwords, tokens });
+  const authService = new AuthService({ repos, transactions, auth });
   const catalogService = new CatalogService({ repos, clock });
   const bookingService = new BookingService({
     repos,
@@ -38,14 +36,15 @@ export function buildContainer({ prisma, env, clock }) {
     policy: bookingPolicy,
     bookingFactory,
   });
-  const adminDoctorService = new AdminDoctorService({ repos, transactions, passwords, clock });
+  const adminDoctorService = new AdminDoctorService({ repos, transactions, auth, clock });
   const slotAdminService = new SlotAdminService({ transactions, policy: slotPolicy });
   const doctorPortalService = new DoctorPortalService({ repos, bookingService });
 
   return {
-    tokens,
+    auth,
+    repos,
     controllers: {
-      auth: createAuthController(authService),
+      auth: createAuthController(authService, auth, env),
       catalog: createCatalogController(catalogService),
       booking: createBookingController(bookingService),
       admin: createAdminController({

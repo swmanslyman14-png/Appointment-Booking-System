@@ -1,5 +1,6 @@
 import { ERROR_CODES, ROLES } from '../constants.js';
 import { presentDoctor } from '../presenters.js';
+import { logger } from '../utils/logger.js';
 import {
   ConflictError,
   NotFoundError,
@@ -11,10 +12,10 @@ const emailTaken = () =>
   new ConflictError(ERROR_CODES.EMAIL_EXISTS, 'This email is already registered');
 
 export class AdminDoctorService {
-  constructor({ repos, transactions, passwords, clock }) {
+  constructor({ repos, transactions, auth, clock }) {
     this.repos = repos;
     this.transactions = transactions;
-    this.passwords = passwords;
+    this.auth = auth;
     this.clock = clock;
   }
 
@@ -26,20 +27,29 @@ export class AdminDoctorService {
         { field: 'specialty_id', message: 'unknown specialty' },
       ]);
     }
-    const password_hash = await this.passwords.hash(password);
+    if (await this.repos.users.findByEmail(email)) throw emailTaken();
+    const identity = await this.auth.createConfirmedUser(email, password);
     try {
       const doctor = await this.transactions.run(async (repos) => {
         if (await repos.users.findByEmail(email)) throw emailTaken();
         const user = await repos.users.create({
           full_name,
           email,
-          password_hash,
+          auth_id: identity.id,
           role: ROLES.DOCTOR,
         });
         return repos.doctors.create({ user_id: user.user_id, specialty_id });
       });
       return { doctor_id: doctor.doctor_id, message: 'Doctor added' };
     } catch (error) {
+      try {
+        await this.auth.deleteUser(identity.id);
+      } catch (cleanupError) {
+        logger.error('Failed to clean up orphaned Supabase Auth user', {
+          auth_id: identity.id,
+          message: cleanupError?.message,
+        });
+      }
       throw error instanceof UniqueViolationError ? emailTaken() : error;
     }
   }
