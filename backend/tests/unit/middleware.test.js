@@ -14,31 +14,41 @@ const run = (middleware, req) => {
 };
 
 describe('authenticate middleware (401 handling)', () => {
-  const tokens = {
-    verify: (token) => {
+  const auth = {
+    verify: async (token) => {
       if (token !== 'good') throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'bad token');
-      return { userId: 1, role: ROLES.PATIENT, patientId: 5 };
+      return { id: 'auth-1' };
     },
   };
-  const authenticate = createAuthenticate(tokens);
+  const repos = {
+    users: { findByAuthId: async () => ({ user_id: 1, role: ROLES.PATIENT, is_active: true }) },
+    patients: { findByUserId: async () => ({ patient_id: 5 }) },
+  };
+  const authenticate = createAuthenticate(auth, repos);
+  const runAsync = async (middleware, req) => {
+    const next = mock.fn();
+    await middleware(req, {}, next);
+    assert.equal(next.mock.callCount(), 1);
+    return next.mock.calls[0].arguments[0];
+  };
 
-  it('rejects a request without Authorization header (401)', () => {
-    const error = run(authenticate, { headers: {} });
+  it('rejects a request without Authorization header (401)', async () => {
+    const error = await runAsync(authenticate, { headers: {} });
     assert.equal(error.status, 401);
     assert.equal(error.code, ERROR_CODES.UNAUTHORIZED);
   });
 
-  it('rejects a non-Bearer scheme', () => {
-    assert.equal(run(authenticate, { headers: { authorization: 'Basic abc' } }).status, 401);
+  it('rejects a non-Bearer scheme', async () => {
+    assert.equal((await runAsync(authenticate, { headers: { authorization: 'Basic abc' } })).status, 401);
   });
 
-  it('rejects an invalid token', () => {
-    assert.equal(run(authenticate, { headers: { authorization: 'Bearer nope' } }).status, 401);
+  it('rejects an invalid token', async () => {
+    assert.equal((await runAsync(authenticate, { headers: { authorization: 'Bearer nope' } })).status, 401);
   });
 
-  it('attaches req.user for a valid token and calls next() without error', () => {
+  it('attaches req.user for a valid token and calls next() without error', async () => {
     const req = { headers: { authorization: 'Bearer good' } };
-    assert.equal(run(authenticate, req), undefined);
+    assert.equal(await runAsync(authenticate, req), undefined);
     assert.deepEqual(req.user, { userId: 1, role: 'Patient', patientId: 5, doctorId: null });
   });
 });
