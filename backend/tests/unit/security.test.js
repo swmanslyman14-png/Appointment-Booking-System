@@ -1,63 +1,52 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { afterEach, describe, it, mock } from 'node:test';
 import { ERROR_CODES } from '../../src/constants.js';
-import { AuthError } from '../../src/errors/index.js';
-import { PasswordService } from '../../src/security/PasswordService.js';
-import { TokenService } from '../../src/security/TokenService.js';
+import { SupabaseAuth } from '../../src/security/SupabaseAuth.js';
 
-const SECRET = 'unit-test-secret-that-is-at-least-32-characters-long';
+const auth = new SupabaseAuth({
+  SUPABASE_URL: 'https://example.supabase.co/',
+  SUPABASE_ANON_KEY: 'anon-test-key',
+});
 
-describe('TokenService (JWT)', () => {
-  const tokens = new TokenService({ secret: SECRET, expiresIn: '1h' });
+// Supabase is never called for real: fetch is replaced in every test.
+const respond = (status, data) =>
+  mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify(data), { status }));
 
-  it('round-trips the signed claims', () => {
-    const payload = tokens.verify(tokens.sign({ userId: 1, role: 'Patient', patientId: 5 }));
-    assert.equal(payload.userId, 1);
-    assert.equal(payload.role, 'Patient');
-    assert.equal(payload.patientId, 5);
+describe('SupabaseAuth', () => {
+  afterEach(() => mock.restoreAll());
+
+  it('sends the password grant with the anon key and returns the session', async () => {
+    const fetchMock = respond(200, { access_token: 'token' });
+    assert.deepEqual(await auth.login('a@example.com', 'Secret123'), { access_token: 'token' });
+    const [url, options] = fetchMock.mock.calls[0].arguments;
+    assert.equal(url, 'https://example.supabase.co/auth/v1/token?grant_type=password');
+    assert.equal(options.headers.apikey, 'anon-test-key');
   });
 
-  it('rejects a token signed with another secret', () => {
-    const other = new TokenService({ secret: `${SECRET}-different`, expiresIn: '1h' });
-    assert.throws(() => tokens.verify(other.sign({ userId: 1 })), (error) => {
-      assert.ok(error instanceof AuthError);
-      assert.equal(error.code, ERROR_CODES.UNAUTHORIZED);
+  const cases = [
+    [400, 'invalid_credentials', 401, ERROR_CODES.INVALID_LOGIN],
+    [400, 'email_not_confirmed', 401, ERROR_CODES.EMAIL_NOT_CONFIRMED],
+    [400, 'email_address_invalid', 400, ERROR_CODES.EMAIL_INVALID],
+    [422, 'user_already_exists', 409, ERROR_CODES.EMAIL_EXISTS],
+    [429, 'over_email_send_rate_limit', 429, ERROR_CODES.RATE_LIMITED],
+  ];
+  for (const [upstream, error_code, status, code] of cases) {
+    it(`maps ${error_code} to ${status} ${code}`, async () => {
+      respond(upstream, { error_code });
+      await assert.rejects(auth.login('a@example.com', 'Secret123'), { status, code });
+    });
+  }
+
+  it('does not expose provider failures as a client error', async () => {
+    respond(500, {});
+    await assert.rejects(auth.login('a@example.com', 'Secret123'), (error) => {
+      assert.equal(error.status, undefined);
       return true;
     });
   });
 
-  it('rejects a tampered token', () => {
-    const token = tokens.sign({ userId: 1, role: 'Patient' });
-    const [header, , signature] = token.split('.');
-    const forged = Buffer.from(JSON.stringify({ userId: 1, role: 'Administrator' })).toString('base64url');
-    assert.throws(() => tokens.verify(`${header}.${forged}.${signature}`), AuthError);
-  });
-
-  it('rejects an expired token', () => {
-    const expired = new TokenService({ secret: SECRET, expiresIn: '-10s' });
-    assert.throws(() => tokens.verify(expired.sign({ userId: 1 })), AuthError);
-  });
-
-  it('rejects garbage', () => {
-    assert.throws(() => tokens.verify('not-a-jwt'), AuthError);
-  });
-});
-
-describe('PasswordService (bcrypt)', () => {
-  const passwords = new PasswordService(4); // minimum cost keeps the test fast
-
-  it('hashes (never stores plain text) and verifies', async () => {
-    const hash = await passwords.hash('Secret123');
-    assert.notEqual(hash, 'Secret123');
-    assert.equal(await passwords.compare('Secret123', hash), true);
-    assert.equal(await passwords.compare('Wrong1234', hash), false);
-  });
-
-  it('uses a random salt per hash', async () => {
-    assert.notEqual(await passwords.hash('Secret123'), await passwords.hash('Secret123'));
-  });
-
-  it('returns false (not an error) for an unknown user hash', async () => {
-    assert.equal(await passwords.compare('anything', null), false);
+  it('rejects a verified response that has no identity', async () => {
+    respond(200, {});
+    await assert.rejects(auth.verify('token'), { status: 401, code: ERROR_CODES.UNAUTHORIZED });
   });
 });

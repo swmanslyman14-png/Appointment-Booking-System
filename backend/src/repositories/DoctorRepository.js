@@ -32,7 +32,7 @@ export class DoctorRepository extends BaseRepository {
    */
   lockById(doctorId) {
     return this.run((db) =>
-      db.$queryRaw`SELECT doctor_id FROM doctors WHERE doctor_id = ${doctorId}::bigint FOR NO KEY UPDATE`
+      db.$queryRaw`SELECT doctor_id FROM clinic.doctors WHERE doctor_id = ${doctorId}::bigint FOR NO KEY UPDATE`
     );
   }
 

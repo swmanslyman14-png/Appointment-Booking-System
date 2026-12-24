@@ -1,5 +1,7 @@
 import { Table, Tabs, Tag, Typography } from 'antd';
+import { CalendarOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import QueryState from '../../components/QueryState.jsx';
+import WorkspaceSummary from '../../components/WorkspaceSummary.jsx';
 import { useAsync } from '../../components/useAsync.js';
 import { useLang } from '../../context/LanguageContext.jsx';
 import { api } from '../../services/api.js';
@@ -42,6 +44,10 @@ export default function DoctorSchedule() {
         {t('schedule.title')}
       </Typography.Title>
       <QueryState loading={loading} error={error} onRetry={reload}>
+        <WorkspaceSummary items={[
+          { label: t('schedule.slots'), value: slots.length, icon: <ClockCircleOutlined /> },
+          { label: t('schedule.bookings'), value: bookings.length, icon: <CalendarOutlined /> },
+        ]} />
         <Tabs
           items={[
             {

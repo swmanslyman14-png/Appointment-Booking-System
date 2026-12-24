@@ -1,4 +1,4 @@
-# Debian slim (not alpine): bcrypt and the Prisma engines ship glibc binaries.
+# Debian slim provides OpenSSL for Prisma.
 FROM node:22-bookworm-slim
 
 # Prisma's query engine needs OpenSSL; curl is not needed (healthcheck uses node).
@@ -16,8 +16,9 @@ COPY prisma.config.js ./prisma.config.js
 RUN npx prisma generate
 
 COPY src ./src
+COPY certs/prod-ca-2021.crt ./certs/prod-ca-2021.crt
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
-RUN chmod +x ./docker-entrypoint.sh
+RUN sed -i 's/\r$//' ./docker-entrypoint.sh && chmod +x ./docker-entrypoint.sh
 
 ENV NODE_ENV=production
 EXPOSE 5000

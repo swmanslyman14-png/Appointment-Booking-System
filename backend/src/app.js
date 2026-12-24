@@ -26,7 +26,7 @@ export function createApp({ container, env }) {
     '/api',
     createApiRouter({
       controllers: container.controllers,
-      authenticate: createAuthenticate(container.tokens),
+      authenticate: createAuthenticate(container.auth, container.repos),
       // Credential endpoints get a stricter limit against brute-force attempts.
       authLimiter: isTest
         ? passThrough

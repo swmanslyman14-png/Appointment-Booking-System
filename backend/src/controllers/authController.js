@@ -1,15 +1,24 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-export const createAuthController = (authService) => ({
-  register: asyncHandler(async (req, res) => {
-    res.status(201).json(await authService.register(req.valid.body));
+export const createAuthController = (service, auth, env) => ({
+  register: asyncHandler(async (req, res) => res.status(201).json(await service.register(req.valid.body))),
+  login: asyncHandler(async (req, res) => res.json(await service.login(req.valid.body))),
+  profile: asyncHandler(async (req, res) => res.json(await service.getProfile(req.user))),
+  logout: asyncHandler(async (req, res) => {
+    await auth.logout(req.accessToken);
+    res.json({ message: 'Signed out' });
   }),
-  login: asyncHandler(async (req, res) => {
-    res.json(await authService.login(req.valid.body));
+  recover: asyncHandler(async (req, res) => {
+    try {
+      await auth.recover(req.valid.body.email, env.PASSWORD_REDIRECT_URL);
+    } catch (error) {
+      if (error.code !== 'INVALID_LOGIN') throw error;
+    }
+    res.json({ message: 'If the account exists, a recovery email has been sent' });
   }),
-  profile: asyncHandler(async (req, res) => {
-    res.json(await authService.getProfile(req.user));
+  refresh: asyncHandler(async (req, res) => res.json(await service.refresh(req.valid.body.refresh_token))),
+  password: asyncHandler(async (req, res) => {
+    await auth.updatePassword(req.accessToken, req.valid.body.password);
+    res.json({ message: 'Password updated' });
   }),
-  // JWTs are stateless: the client discards the token; the server has nothing to revoke.
-  logout: (_req, res) => res.json({ message: 'Signed out' }),
 });

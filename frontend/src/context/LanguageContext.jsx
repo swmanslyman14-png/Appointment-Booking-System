@@ -54,6 +54,7 @@ export function LanguageProvider({ children }) {
     return {
       lang,
       dir: lang === 'ar' ? 'rtl' : 'ltr',
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       setLang,
       toggleLang: () => setLang((current) => (current === 'ar' ? 'en' : 'ar')),
       t,

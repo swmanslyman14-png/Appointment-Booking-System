@@ -1,68 +1,59 @@
 import { ERROR_CODES, ROLES } from '../constants.js';
 import { AuthError, ConflictError, UniqueViolationError } from '../errors/index.js';
 
-const emailTaken = () =>
-  new ConflictError(ERROR_CODES.EMAIL_EXISTS, 'This email is already registered');
-
 export class AuthService {
-  constructor({ repos, transactions, passwords, tokens }) {
-    this.repos = repos;
-    this.transactions = transactions;
-    this.passwords = passwords;
-    this.tokens = tokens;
+  constructor({ repos, transactions, auth }) {
+    Object.assign(this, { repos, transactions, auth });
   }
 
   async register({ full_name, email, password }) {
-    const password_hash = await this.passwords.hash(password);
-    try {
-      const patient = await this.transactions.run(async (repos) => {
-        if (await repos.users.findByEmail(email)) throw emailTaken();
-        const user = await repos.users.create({
-          full_name,
-          email,
-          password_hash,
-          role: ROLES.PATIENT,
-        });
-        return repos.patients.create(user.user_id);
-      });
-      return { patient_id: patient.patient_id, message: 'Account created' };
-    } catch (error) {
-      throw error instanceof UniqueViolationError ? emailTaken() : error;
-    }
+    await this.auth.signup(email, password, full_name);
+    return { message: 'Check your email to confirm your account' };
   }
 
   async login({ email, password }) {
-    const user = await this.repos.users.findByEmail(email);
-    const passwordMatches = await this.passwords.compare(password, user?.password_hash ?? null);
-    if (!user || !passwordMatches || !user.is_active) {
-      throw new AuthError(ERROR_CODES.INVALID_LOGIN, 'Email or password is incorrect');
+    const session = await this.auth.login(email, password);
+    const identity = session.user?.id ? session.user : await this.auth.verify(session.access_token);
+    if (!identity?.id) throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'Invalid session identity');
+    let user = await this.repos.users.findByAuthId(identity.id);
+    if (!user) {
+      // Only new patient accounts are provisioned here. Never link existing rows by email.
+      const name = identity.user_metadata?.full_name;
+      if (typeof name !== 'string' || name.trim().length < 2 || name.length > 120 || !identity.email_confirmed_at) {
+        throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'Account requires verification or migration');
+      }
+      try {
+        user = await this.transactions.run(async (repos) => {
+          const created = await repos.users.create({ full_name: name.trim(), email: identity.email.toLowerCase(), auth_id: identity.id, role: ROLES.PATIENT });
+          await repos.patients.create(created.user_id);
+          return created;
+        });
+      } catch (error) {
+        if (!(error instanceof UniqueViolationError)) throw error;
+        user = await this.repos.users.findByAuthId(identity.id);
+        if (!user) throw new ConflictError(ERROR_CODES.EMAIL_EXISTS, 'Account requires migration');
+      }
     }
-    const profile = await this.#profileClaims(user);
-    const token = this.tokens.sign({ userId: user.user_id, role: user.role, ...profile });
-    return { token, role: user.role, name: user.full_name };
+    if (!user.is_active) throw new AuthError(ERROR_CODES.INVALID_LOGIN, 'Account is inactive');
+    return { token: session.access_token, refreshToken: session.refresh_token, role: user.role, name: user.full_name };
   }
 
   async getProfile(authenticatedUser) {
     const user = await this.repos.users.findProfileById(authenticatedUser.userId);
-    if (!user) throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'Session is invalid or has expired');
+    if (!user) throw new AuthError();
     return {
-      full_name: user.full_name,
-      email: user.email,
-      role: user.role,
+      full_name: user.full_name, email: user.email, role: user.role,
       specialty_name: user.doctor?.specialty?.specialty_name ?? null,
       is_bookable: user.doctor?.is_bookable ?? null,
     };
   }
 
-  async #profileClaims(user) {
-    if (user.role === ROLES.PATIENT) {
-      const patient = await this.repos.patients.findByUserId(user.user_id);
-      return { patientId: patient?.patient_id ?? null };
-    }
-    if (user.role === ROLES.DOCTOR) {
-      const doctor = await this.repos.doctors.findByUserId(user.user_id);
-      return { doctorId: doctor?.doctor_id ?? null };
-    }
-    return {};
+  async refresh(refreshToken) {
+    const session = await this.auth.refresh(refreshToken);
+    const identity = session.user?.id ? session.user : await this.auth.verify(session.access_token);
+    if (!identity?.id) throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'Invalid session identity');
+    const user = await this.repos.users.findByAuthId(identity.id);
+    if (!user?.is_active) throw new AuthError();
+    return { token: session.access_token, refreshToken: session.refresh_token, role: user.role, name: user.full_name };
   }
 }
