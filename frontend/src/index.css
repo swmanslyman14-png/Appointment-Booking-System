@@ -233,3 +233,46 @@ html[dir="rtl"] .page-title.ant-typography { letter-spacing: normal; }
   .login-card .ant-card-head { padding: 24px 20px 0; }
   .login-card .ant-card-body { padding: 20px 20px 24px; }
 }
+
+/* App-wide screens */
+.clinic-shell { background: #F5F8F8; }
+.clinic-sidebar.ant-layout-sider { background: #fff; box-shadow: none; border-inline-end: 1px solid #DDE6E8; }
+.clinic-sidebar .clinic-brand { color: #12263A; }
+.clinic-brand-mark { border-radius: 12px; background: #0B6E75; }
+.sidebar-caption { color: #52677b; letter-spacing: normal; font-weight: 500; }
+.clinic-sidebar .clinic-nav.ant-menu { color: #12263A; }
+.clinic-sidebar .ant-menu-item:not(.ant-menu-item-selected):hover { background: #F5F8F8; color: #0B6E75; }
+.clinic-sidebar .ant-menu-item-selected { font-weight: 600; }
+.sidebar-footer { color: #52677b; border-top-color: #DDE6E8; }
+.clinic-topbar.ant-layout-header { border-bottom-color: #DDE6E8; }
+.clinic-content { max-width: 1280px; padding: clamp(20px, 3vw, 40px); }
+.page-heading { margin-bottom: 24px; }
+.page-title.ant-typography { color: #12263A; font-size: 26px; line-height: 1.4; letter-spacing: normal; }
+.eyebrow { color: #52677b; font-weight: 500; letter-spacing: normal; }
+.filter-panel, .ant-table-wrapper, .ant-tabs { border-radius: 12px; }
+.filter-panel, .ant-table-wrapper, .summary-tile, .ant-card { border-color: #DDE6E8; }
+.ant-tabs { border: 1px solid #DDE6E8; }
+.ant-card { border-radius: 14px; box-shadow: none; }
+.ant-table-wrapper .ant-table-thead > tr > th { font-weight: 600; }
+.ant-table-wrapper .ant-table-tbody > tr > td { padding-block: 14px; font-variant-numeric: tabular-nums; }
+.ant-table-wrapper .ant-pagination { padding-inline: 16px; }
+.doctor-card, .slot-card { transition: border-color .15s; }
+.doctor-card:hover, .slot-card:hover { border-color: #0B6E75; }
+.doctor-avatar, .summary-icon { border-radius: 12px; color: #0B6E75; background: #DCEFEA; }
+.specialty-tag.ant-tag { color: #0B6E75; background: #DCEFEA; }
+.doctor-action.ant-btn { color: #0B6E75; border-color: #DDE6E8; }
+html[dir="rtl"] .doctor-action .anticon { transform: scaleX(-1); }
+.slot-card .slot-date { color: #52677b; font-size: 14px; font-weight: 500; }
+.slot-card .slot-time { color: #12263A; font-size: 20px; font-weight: 700; margin-block: 8px 20px; font-variant-numeric: tabular-nums; }
+.summary-tile { border-radius: 14px; }
+.summary-value { font-variant-numeric: tabular-nums; }
+.ant-modal .ant-modal-content { border-radius: 16px; }
+@media (max-width: 600px) {
+  .clinic-content { padding: 20px 14px; }
+  .page-title.ant-typography { font-size: 22px; }
+  .ant-table-wrapper .ant-table-tbody > tr > td { white-space: nowrap; }
+}
+
+/* Password screen */
+.login-card .ant-btn-primary { width: 100%; }
+.login-card .ant-alert { margin-bottom: 16px; }

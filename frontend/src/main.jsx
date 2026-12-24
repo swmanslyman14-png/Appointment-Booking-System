@@ -20,14 +20,14 @@ function Root() {
           colorText: '#12263A',
           colorTextSecondary: '#52677b',
           colorBgLayout: '#F5F8F8',
-          borderRadius: 12,
+          borderRadius: 10,
           controlHeight: 40,
           fontFamily: '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif',
         },
         components: {
           Button: { primaryShadow: 'none' },
-          Menu: { itemBorderRadius: 12, itemSelectedBg: '#d9f2ef', itemSelectedColor: '#075d63' },
-          Table: { headerBg: '#edf5f6', headerColor: '#234157', rowHoverBg: '#f2f9f8' },
+          Menu: { itemBorderRadius: 10, itemSelectedBg: '#DCEFEA', itemSelectedColor: '#0B6E75' },
+          Table: { headerBg: '#F5F8F8', headerColor: '#12263A', rowHoverBg: '#F5F8F8', borderColor: '#DDE6E8' },
         },
       }}>
       <AntApp>

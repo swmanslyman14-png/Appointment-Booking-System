@@ -36,7 +36,7 @@ export default function PasswordPage() {
     } finally { setBusy(false); }
   };
   const changing = Boolean(user || recoveryToken);
-  return <Card className="auth-card" title={changing ? (ar ? 'تغيير كلمة المرور' : 'Change password') : (ar ? 'استعادة كلمة المرور' : 'Recover password')}>
+  return <Card className="auth-card login-card" title={changing ? (ar ? 'تغيير كلمة المرور' : 'Change password') : (ar ? 'استعادة كلمة المرور' : 'Recover password')}>
     {error && <Alert type="error" message={error} />}
     {sent ? <Alert type="success" message={ar ? 'إذا كان الحساب موجوداً، ستصلك رسالة الاستعادة.' : 'If the account exists, a recovery email has been sent.'} /> :
       <Form layout="vertical" onFinish={submit}>
