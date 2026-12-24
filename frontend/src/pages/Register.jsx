@@ -8,7 +8,7 @@ import { api } from '../services/api.js';
 
 export default function Register() {
   const { user } = useAuth();
-  const { t, tErr } = useLang();
+  const { t, tErr, lang } = useLang();
   const { message } = AntApp.useApp();
   const navigate = useNavigate();
   const [form] = Form.useForm();
@@ -22,7 +22,7 @@ export default function Register() {
     setError(null);
     try {
       await api.register({ full_name, email, password });
-      message.success(t('register.success'));
+      message.success(lang === 'ar' ? 'تحقق من بريدك لتأكيد الحساب قبل تسجيل الدخول.' : 'Check your email to confirm your account before signing in.');
       navigate('/login', { replace: true });
     } catch (e) {
       if (!applyServerErrors(form, e)) setError(e);

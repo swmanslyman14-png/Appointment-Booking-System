@@ -27,8 +27,7 @@ export function AuthProvider({ children }) {
   }, [message, t]);
 
   const login = useCallback(async (credentials) => {
-    const { token, role, name } = await api.login(credentials);
-    const session = { token, role, name };
+    const session = await api.login(credentials);
     authStore.set(session);
     setUser(session);
     return session;

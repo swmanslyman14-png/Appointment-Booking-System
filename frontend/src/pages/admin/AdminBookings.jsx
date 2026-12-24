@@ -1,6 +1,8 @@
 import { Select, Table, Tag, Typography } from 'antd';
+import { CalendarOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import QueryState from '../../components/QueryState.jsx';
+import WorkspaceSummary from '../../components/WorkspaceSummary.jsx';
 import { useAsync } from '../../components/useAsync.js';
 import { useLang } from '../../context/LanguageContext.jsx';
 import { api } from '../../services/api.js';
@@ -65,6 +67,11 @@ export default function AdminBookings() {
         isEmpty={bookings.length === 0}
         emptyText={t('ab.empty')}
       >
+        <WorkspaceSummary items={[
+          { label: t('common.all'), value: bookings.length, icon: <CalendarOutlined /> },
+          { label: t('status.Active'), value: bookings.filter((b) => b.status === 'Active').length, icon: <CheckCircleOutlined /> },
+          { label: t('status.Cancelled'), value: bookings.filter((b) => b.status === 'Cancelled').length, icon: <CloseCircleOutlined /> },
+        ]} />
         <Table
           rowKey="booking_id"
           columns={columns}

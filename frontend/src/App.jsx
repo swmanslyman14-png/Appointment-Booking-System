@@ -15,6 +15,7 @@ const Login = lazy(() => import('./pages/Login.jsx'));
 const DoctorSlots = lazy(() => import('./pages/patient/DoctorSlots.jsx'));
 const DoctorsList = lazy(() => import('./pages/patient/DoctorsList.jsx'));
 const MyBookings = lazy(() => import('./pages/patient/MyBookings.jsx'));
+const PasswordPage = lazy(() => import('./pages/PasswordPage.jsx'));
 const Register = lazy(() => import('./pages/Register.jsx'));
 
 function RouteLoading() {
@@ -58,6 +59,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/reset-password" element={<PasswordPage />} />
           <Route path="/register" element={<Register />} />
 
           <Route path="/doctors" element={guard(undefined, <DoctorsList />)} />
