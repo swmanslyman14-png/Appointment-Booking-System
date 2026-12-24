@@ -276,3 +276,24 @@ html[dir="rtl"] .doctor-action .anticon { transform: scaleX(-1); }
 /* Password screen */
 .login-card .ant-btn-primary { width: 100%; }
 .login-card .ant-alert { margin-bottom: 16px; }
+
+/* Larger, centered cards */
+.clinic-content { max-width: 1160px; }
+.clinic-content .ant-row:has(> * > .doctor-card), .clinic-content .ant-row:has(> * > .slot-card) { justify-content: center; }
+.doctor-card .ant-card-body, .slot-card .ant-card-body { padding: 32px; }
+.doctor-avatar { width: 68px; height: 68px; font-size: 32px; }
+.doctor-card h3 { font-size: 21px; }
+.specialty-tag.ant-tag { font-size: 14px; }
+.doctor-action.ant-btn, .slot-card .ant-btn { height: 46px; }
+.doctor-action.ant-btn { margin-top: 28px; }
+.slot-card .slot-date { font-size: 16px; }
+.slot-card .slot-time { font-size: 24px; }
+.summary-tile { padding: 28px; }
+.summary-icon { width: 56px; height: 56px; font-size: 26px; }
+.summary-value { font-size: 30px; }
+.summary-label { font-size: 15px; }
+.login-card.ant-card { max-width: 480px; }
+.clinic-content > .ant-card:not(.login-card) { margin-inline: auto; max-width: 600px !important; }
+@media (max-width: 600px) {
+  .doctor-card .ant-card-body, .slot-card .ant-card-body, .summary-tile { padding: 20px; }
+}
