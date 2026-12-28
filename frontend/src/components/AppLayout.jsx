@@ -2,7 +2,7 @@ import {
   CalendarOutlined, ClockCircleOutlined, GlobalOutlined, LogoutOutlined,
   MedicineBoxOutlined, MenuOutlined, TeamOutlined, UserOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Descriptions, Drawer, Layout, Menu, Popover, Space, Spin, Typography } from 'antd';
+import { Alert, Button, Descriptions, Drawer, Layout, Menu, Popover, Space, Spin } from 'antd';
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ROLES, useAuth } from '../context/AuthContext.jsx';
@@ -107,9 +107,9 @@ export default function AppLayout() {
       {user && (
         <Sider width={256} className="clinic-sidebar">
           {brand}
-          <div className="sidebar-caption">{lang === 'ar' ? 'مساحة العمل' : 'WORKSPACE'}</div>
+          <div className="sidebar-caption">{lang === 'ar' ? 'القائمة' : 'Menu'}</div>
           {navigation}
-          <div className="sidebar-footer"><MedicineBoxOutlined /> {lang === 'ar' ? 'نظام العيادات' : 'Clinic workspace'}</div>
+          <div className="sidebar-footer"><MedicineBoxOutlined /> {lang === 'ar' ? 'نظام العيادات' : 'Clinic system'}</div>
         </Sider>
       )}
       <Layout className="clinic-main">

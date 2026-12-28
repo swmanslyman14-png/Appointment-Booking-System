@@ -5,6 +5,7 @@ import { validate } from '../middleware/validate.js';
 import {
   addDoctorSchema,
   createSlotSchema,
+  generateSlotsSchema,
   idParamSchema,
   updateDoctorSchema,
   updateSlotSchema,
@@ -19,6 +20,7 @@ export const createAdminRoutes = ({ controller, authenticate }) => {
   router.delete('/doctors/:id', idParam, controller.removeDoctor);
   router.get('/doctors/:id/slots', idParam, controller.doctorSlots);
   router.post('/slots', validate(createSlotSchema), controller.addSlot);
+  router.post('/slots/generate', validate(generateSlotsSchema), controller.generateSlots);
   router.put('/slots/:id', idParam, validate(updateSlotSchema), controller.editSlot);
   router.delete('/slots/:id', idParam, controller.removeSlot);
   router.get('/bookings', controller.bookings);

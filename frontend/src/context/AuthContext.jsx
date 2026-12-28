@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
     try {
       await api.logout();
     } catch {
-      /* JWTs are stateless: clearing the local session is what matters */
+      /* Always clear the local session even if remote revocation fails */
     }
     authStore.clear();
     setUser(null);

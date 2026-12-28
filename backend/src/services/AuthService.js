@@ -13,8 +13,7 @@ export class AuthService {
 
   async login({ email, password }) {
     const session = await this.auth.login(email, password);
-    const identity = session.user?.id ? session.user : await this.auth.verify(session.access_token);
-    if (!identity?.id) throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'Invalid session identity');
+    const identity = await this.#resolveIdentity(session);
     let user = await this.repos.users.findByAuthId(identity.id);
     if (!user) {
       // Only new patient accounts are provisioned here. Never link existing rows by email.
@@ -50,10 +49,15 @@ export class AuthService {
 
   async refresh(refreshToken) {
     const session = await this.auth.refresh(refreshToken);
-    const identity = session.user?.id ? session.user : await this.auth.verify(session.access_token);
-    if (!identity?.id) throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'Invalid session identity');
+    const identity = await this.#resolveIdentity(session);
     const user = await this.repos.users.findByAuthId(identity.id);
     if (!user?.is_active) throw new AuthError();
     return { token: session.access_token, refreshToken: session.refresh_token, role: user.role, name: user.full_name };
+  }
+
+  async #resolveIdentity(session) {
+    const identity = session.user?.id ? session.user : await this.auth.verify(session.access_token);
+    if (!identity?.id) throw new AuthError(ERROR_CODES.UNAUTHORIZED, 'Invalid session identity');
+    return identity;
   }
 }

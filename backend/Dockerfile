@@ -8,8 +8,7 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends openssl ca-c
 WORKDIR /app
 
 COPY package*.json ./
-# `npm ci` when a lock file is committed (reproducible), otherwise `npm install`.
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN npm ci
 
 COPY prisma ./prisma
 COPY prisma.config.js ./prisma.config.js

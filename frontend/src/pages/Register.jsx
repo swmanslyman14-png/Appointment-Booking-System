@@ -32,7 +32,7 @@ export default function Register() {
   };
 
   return (
-    <Card className="auth-card" title={t('register.title')}>
+    <Card className="auth-card login-card" title={t('register.title')}>
       {error && <Alert type="error" showIcon message={tErr(error)} style={{ marginBottom: 16 }} />}
       <Form form={form} layout="vertical" onFinish={onFinish} disabled={submitting}>
         <Form.Item name="full_name" label={t('common.name')} rules={nameRules(t)}>

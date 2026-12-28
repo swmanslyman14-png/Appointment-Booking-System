@@ -23,15 +23,18 @@ beforeEach(() => resetDatabase(ctx.prisma));
 describe('POST /api/auth/register', () => {
   const payload = { full_name: 'Sam Smith', email: 'sam@test.local', password: PASSWORD };
 
-  it('creates a patient account (201) and stores only a bcrypt hash', async () => {
+  it('registers (201) and provisions the patient on first login', async () => {
     const res = await request(ctx.app).post('/api/auth/register').send(payload);
     assert.equal(res.status, 201);
-    assert.ok(res.body.patient_id > 0);
 
-    const user = await ctx.prisma.user.findUnique({ where: { email: payload.email } });
+    await login(request, ctx.app, payload.email);
+    const user = await ctx.prisma.user.findUnique({
+      where: { email: payload.email },
+      include: { patient: true },
+    });
     assert.equal(user.role, 'Patient');
-    assert.notEqual(user.password_hash, PASSWORD);
-    assert.match(user.password_hash, /^\$2[aby]\$/);
+    assert.ok(user.auth_id);
+    assert.ok(user.patient);
   });
 
   it('rejects a duplicate email with 409 EMAIL_EXISTS', async () => {

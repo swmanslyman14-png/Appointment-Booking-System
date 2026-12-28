@@ -5,6 +5,7 @@ import {
   createBookingSchema,
   createSlotSchema,
   doctorsQuerySchema,
+  generateSlotsSchema,
   loginSchema,
   registerSchema,
 } from '../../src/validators/schemas.js';
@@ -85,5 +86,23 @@ describe('id and slot schemas', () => {
     const base = { full_name: 'Dr X', email: 'x@y.co', specialty_id: 1 };
     assert.equal(addDoctorSchema.safeParse({ ...base, password: 'weak' }).success, false);
     assert.equal(addDoctorSchema.safeParse({ ...base, password: 'Strong123' }).success, true);
+  });
+
+  it('validates generateSlotsSchema templates', () => {
+    const base = {
+      doctor_id: 1,
+      start_date: '2030-01-01',
+      weeks: 2,
+      days_of_week: [4, 0, 0],
+      start_time: '09:00',
+      end_time: '12:00',
+      duration_minutes: 30,
+      timezone_offset_minutes: -120,
+    };
+    assert.deepEqual(generateSlotsSchema.parse(base).days_of_week, [0, 4]);
+    assert.equal(generateSlotsSchema.safeParse({ ...base, start_date: '2030-02-31' }).success, false);
+    assert.equal(generateSlotsSchema.safeParse({ ...base, end_time: '08:00' }).success, false);
+    assert.equal(generateSlotsSchema.safeParse({ ...base, duration_minutes: 240 }).success, false);
+    assert.equal(generateSlotsSchema.safeParse({ ...base, days_of_week: [] }).success, false);
   });
 });

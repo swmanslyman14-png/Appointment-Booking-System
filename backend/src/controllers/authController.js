@@ -1,3 +1,4 @@
+import { ERROR_CODES } from '../constants.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const createAuthController = (service, auth, env) => ({
@@ -12,7 +13,7 @@ export const createAuthController = (service, auth, env) => ({
     try {
       await auth.recover(req.valid.body.email, env.PASSWORD_REDIRECT_URL);
     } catch (error) {
-      if (error.code !== 'INVALID_LOGIN') throw error;
+      if (error.code !== ERROR_CODES.INVALID_LOGIN) throw error;
     }
     res.json({ message: 'If the account exists, a recovery email has been sent' });
   }),

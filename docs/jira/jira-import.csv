@@ -1,0 +1,25 @@
+Summary,Issue Type,Story Points,Assignee,Sprint,Status,Labels,Description
+MAB-1 Patient registration,Story,5,Suleiman Soman,Sprint 1,Done,phase3,Branch: feature/MAB-1-register. Done in Phase 3 (code merged via PR).
+MAB-2 Sign in (JWT),Story,5,Suleiman Soman,Sprint 1,Done,phase3,Branch: feature/MAB-2-auth-api. Done in Phase 3 (code merged via PR).
+MAB-3 Sign out,Story,2,Suleiman Soman,Sprint 1,Done,phase3,Branch: feature/MAB-3-logout. Done in Phase 3 (code merged via PR).
+MAB-4 View doctors and specialties,Story,3,Suleiman Soman,Sprint 2,Done,phase3,Branch: feature/MAB-4-doctors-list. Done in Phase 3 (code merged via PR).
+MAB-5 Filter doctors by specialty,Story,2,Suleiman Soman,Sprint 2,Done,phase3,Branch: feature/MAB-5-filter. Done in Phase 3 (code merged via PR).
+MAB-6 View available slots of a doctor,Story,3,Suleiman Soman,Sprint 2,Done,phase3,Branch: feature/MAB-6-slots-view. Done in Phase 3 (code merged via PR).
+MAB-7 Book an appointment,Story,8,Suleiman Soman,Sprint 3,Done,phase3,Branch: feature/MAB-7-booking-api. Done in Phase 3 (code merged via PR).
+MAB-8 View my bookings,Story,3,Mohannad Dweik,Sprint 3,Done,phase3,Branch: feature/MAB-8-my-bookings. Done in Phase 3 (code merged via PR).
+MAB-9 Cancel my booking,Story,3,Mohannad Dweik,Sprint 3,Done,phase3,Branch: feature/MAB-9-cancel. Done in Phase 3 (code merged via PR).
+MAB-10 Admin: add doctor,Story,5,Mohannad Dweik,Sprint 2,Done,phase3,Branch: feature/MAB-10-admin-doctor-api. Done in Phase 3 (code merged via PR).
+MAB-11 Admin: remove doctor,Story,3,Mohannad Dweik,Sprint 2,Done,phase3,Branch: feature/MAB-11-remove-doctor. Done in Phase 3 (code merged via PR).
+MAB-12 Admin: add slot,Story,5,Mohannad Dweik,Sprint 2,Done,phase3,Branch: feature/MAB-12-add-slot. Done in Phase 3 (code merged via PR).
+MAB-13 Admin: edit unbooked slot,Story,3,Mohannad Dweik,Sprint 2,Done,phase3,Branch: feature/MAB-13-edit-slot. Done in Phase 3 (code merged via PR).
+MAB-14 Admin: delete or disable slot,Story,3,Mohannad Dweik,Sprint 2,Done,phase3,Branch: feature/MAB-14-delete-slot. Done in Phase 3 (code merged via PR).
+MAB-15 Admin: view all bookings,Story,3,Mohannad Dweik,Sprint 3,Done,phase3,Branch: feature/MAB-15-all-bookings. Done in Phase 3 (code merged via PR).
+MAB-16 Input validation and error messages,Story,5,Nour Al-Deen Abu Hadid,Sprint 3,Done,phase3,Branch: feature/MAB-16-validation. Done in Phase 3 (code merged via PR).
+MAB-17 Doctor: view own schedule,Story,3,Nour Al-Deen Abu Hadid,Sprint 3,Done,phase3,Branch: feature/MAB-17-doctor-schedule. Done in Phase 3 (code merged via PR).
+MAB-18 Doctor: book follow-up,Story,8,Nour Al-Deen Abu Hadid,Sprint 3,Done,phase3,Branch: feature/MAB-18-followup. Done in Phase 3 (code merged via PR).
+MAB-19 GitHub repository and MVC folders,Task,2,Suleiman Soman,Sprint 1,Done,phase3,Branch: feature/MAB-19-design-patterns. Done in Phase 3 (code merged via PR).
+"MAB-20 PostgreSQL schema, migration and seed (Prisma)",Task,5,Mohannad Dweik,Sprint 1,Done,phase3,Branch: feature/MAB-20-database. Done in Phase 3 (code merged via PR).
+MAB-21 Role-based access checks (RBAC),Task,5,Nour Al-Deen Abu Hadid,Sprint 1,Done,phase3,Branch: feature/MAB-21-rbac. Done in Phase 3 (code merged via PR).
+"MAB-22 Frontend layout, navigation and API binding",Task,5,Nour Al-Deen Abu Hadid,Sprint 1,Done,phase3,Branch: feature/MAB-22-frontend. Done in Phase 3 (code merged via PR).
+MAB-23 Unit and integration tests,Task,8,Nour Al-Deen Abu Hadid,Sprint 4,Done,phase3,Branch: feature/MAB-23-tests. Done in Phase 3 (code merged via PR).
+MAB-24 Docker Compose and final demo,Task,5,Suleiman Soman,Sprint 4,Done,phase3,Branch: feature/MAB-24-docker. Done in Phase 3 (code merged via PR).

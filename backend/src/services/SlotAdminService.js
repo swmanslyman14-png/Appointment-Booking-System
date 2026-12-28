@@ -1,5 +1,42 @@
 import { ERROR_CODES, SLOT_STATUS } from '../constants.js';
-import { ConflictError, NotFoundError, overlapConflictFrom } from '../errors/index.js';
+import { ConflictError, NotFoundError, ValidationError, overlapConflictFrom } from '../errors/index.js';
+
+const MAX_GENERATED_SLOTS = 200;
+
+const parseTimeMinutes = (hhmm) => {
+  const [hours, minutes] = hhmm.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
+function buildWeeklyCandidates({
+  start_date,
+  weeks,
+  days_of_week,
+  start_time,
+  end_time,
+  duration_minutes,
+  timezone_offset_minutes,
+}) {
+  const [year, month, day] = start_date.split('-').map(Number);
+  const daySet = new Set(days_of_week);
+  const startMinutes = parseTimeMinutes(start_time);
+  const endMinutes = parseTimeMinutes(end_time);
+  const candidates = [];
+
+  for (let offset = 0; offset < weeks * 7; offset += 1) {
+    const dayDate = new Date(Date.UTC(year, month - 1, day + offset));
+    if (!daySet.has(dayDate.getUTCDay())) continue;
+
+    for (let cursor = startMinutes; cursor + duration_minutes <= endMinutes; cursor += duration_minutes) {
+      const startMs = dayDate.getTime() + (cursor + timezone_offset_minutes) * 60_000;
+      candidates.push({
+        start_time: new Date(startMs),
+        end_time: new Date(startMs + duration_minutes * 60_000),
+      });
+    }
+  }
+  return candidates;
+}
 
 const presentSlot = (slot) => ({
   slot_id: slot.slot_id,
@@ -50,6 +87,71 @@ export class SlotAdminService {
         await this.#assertNoOverlap(repos, { doctorId: doctor_id, start_time, end_time });
         const slot = await repos.slots.create({ doctor_id, start_time, end_time });
         return { slot_id: slot.slot_id, status: slot.status };
+      });
+    } catch (error) {
+      throw overlapConflictFrom(error);
+    }
+  }
+
+  /** Generates concrete weekly slots from a template, skipping past or overlapping times. */
+  async generateWeekly(input) {
+    const candidates = buildWeeklyCandidates(input);
+    if (candidates.length === 0) {
+      throw new ValidationError('No appointment times match this schedule', [
+        { field: 'days_of_week', message: 'no dates match the selected days in this range' },
+      ]);
+    }
+    if (candidates.length > MAX_GENERATED_SLOTS) {
+      throw new ValidationError(`Too many appointment times requested (maximum ${MAX_GENERATED_SLOTS})`, [
+        { field: 'weeks', message: `reduce weeks, days, or range to at most ${MAX_GENERATED_SLOTS} slots` },
+      ]);
+    }
+    const { doctor_id } = input;
+    try {
+      return await this.transactions.run(async (repos) => {
+        const doctor = await repos.doctors.findById(doctor_id);
+        if (!doctor) throw new NotFoundError(ERROR_CODES.DOCTOR_NOT_FOUND, 'Doctor not found');
+        if (!doctor.is_bookable) {
+          throw new ConflictError(ERROR_CODES.DOCTOR_NOT_BOOKABLE, 'This doctor is not bookable');
+        }
+        await repos.doctors.lockById(doctor_id);
+
+        const futureCandidates = candidates.filter((candidate) => this.policy.isInFuture(candidate.start_time));
+        const skipped_past = candidates.length - futureCandidates.length;
+
+        let existing = [];
+        if (futureCandidates.length > 0) {
+          existing = await repos.slots.findOverlapping({
+            doctorId: doctor_id,
+            startTime: futureCandidates[0].start_time,
+            endTime: futureCandidates[futureCandidates.length - 1].end_time,
+          });
+        }
+
+        const toCreate = [];
+        let skipped_overlap = 0;
+        for (const candidate of futureCandidates) {
+          const overlaps = existing.some(
+            (slot) =>
+              new Date(slot.start_time) < candidate.end_time &&
+              new Date(slot.end_time) > candidate.start_time
+          );
+          if (overlaps) {
+            skipped_overlap += 1;
+            continue;
+          }
+          toCreate.push({ doctor_id, ...candidate });
+        }
+
+        const created = toCreate.length > 0 ? await repos.slots.createManyAndReturn(toCreate) : [];
+
+        return {
+          doctor_id,
+          created_count: created.length,
+          skipped_overlap,
+          skipped_past,
+          slots: created.map(presentSlot),
+        };
       });
     } catch (error) {
       throw overlapConflictFrom(error);

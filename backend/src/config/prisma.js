@@ -12,7 +12,8 @@ const supabaseCa = readFileSync(new URL('../../certs/prod-ca-2021.crt', import.m
 const adapter = new PrismaPg(
   {
     connectionString: env.DATABASE_URL,
-    ssl: { ca: supabaseCa, rejectUnauthorized: true },
+    // The throwaway PostgreSQL used by tests (locally and in CI) has no TLS.
+    ssl: env.NODE_ENV === 'test' ? false : { ca: supabaseCa, rejectUnauthorized: true },
     max: 5,
     connectionTimeoutMillis: 10000,
   },

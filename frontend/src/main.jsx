@@ -15,19 +15,19 @@ function Root() {
     <ConfigProvider direction={dir} locale={lang === 'ar' ? arEG : enUS}
       theme={{
         token: {
-          colorPrimary: '#087f8c',
-          colorInfo: '#087f8c',
-          colorText: '#18324b',
+          colorPrimary: '#0B6E75',
+          colorInfo: '#0B6E75',
+          colorText: '#12263A',
           colorTextSecondary: '#52677b',
-          colorBgLayout: '#f2f6f8',
-          borderRadius: 12,
+          colorBgLayout: '#F5F8F8',
+          borderRadius: 10,
           controlHeight: 40,
-          fontFamily: '"Segoe UI", Tahoma, Arial, sans-serif',
+          fontFamily: '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif',
         },
         components: {
           Button: { primaryShadow: 'none' },
-          Menu: { itemBorderRadius: 12, itemSelectedBg: '#d9f2ef', itemSelectedColor: '#075d63' },
-          Table: { headerBg: '#edf5f6', headerColor: '#234157', rowHoverBg: '#f2f9f8' },
+          Menu: { itemBorderRadius: 10, itemSelectedBg: '#DCEFEA', itemSelectedColor: '#0B6E75' },
+          Table: { headerBg: '#F5F8F8', headerColor: '#12263A', rowHoverBg: '#F5F8F8', borderColor: '#DDE6E8' },
         },
       }}>
       <AntApp>

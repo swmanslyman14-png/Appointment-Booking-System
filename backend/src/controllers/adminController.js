@@ -16,6 +16,9 @@ export const createAdminController = ({ doctorService, slotService, bookingServi
   addSlot: asyncHandler(async (req, res) => {
     res.status(201).json(await slotService.create(req.valid.body));
   }),
+  generateSlots: asyncHandler(async (req, res) => {
+    res.status(201).json(await slotService.generateWeekly(req.valid.body));
+  }),
   editSlot: asyncHandler(async (req, res) => {
     res.json(await slotService.update(req.valid.params.id, req.valid.body));
   }),
