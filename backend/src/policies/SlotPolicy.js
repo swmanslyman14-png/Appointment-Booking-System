@@ -8,7 +8,7 @@ export class SlotPolicy {
   }
 
   assertValidRange(startTime, endTime) {
-    if (!(endTime > startTime)) {
+    if (!(endTime >= startTime)) {
       throw new ValidationError('End time must be after start time', [
         { field: 'end_time', message: 'must be after start_time' },
       ]);
