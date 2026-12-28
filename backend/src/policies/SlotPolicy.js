@@ -20,6 +20,10 @@ export class SlotPolicy {
     }
   }
 
+  isInFuture(startTime) {
+    return startTime > this.clock.now();
+  }
+
   hasActiveBooking(slot) {
     return slot.bookings.some((booking) => booking.status === BOOKING_STATUS.ACTIVE);
   }
